@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>水道の基本統計 - 経年変化グラフ</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Meiryo", sans-serif;
+      background-color: #f5f7fa;
+      color: #333;
+      line-height: 1.6;
+    }
+    header {
+      background: linear-gradient(135deg, #1a5276, #2980b9);
+      color: #fff;
+      padding: 30px 20px;
+      text-align: center;
+    }
+    header h1 {
+      font-size: 1.8rem;
+      margin-bottom: 8px;
+    }
+    header p {
+      font-size: 0.95rem;
+      opacity: 0.9;
+    }
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 30px 20px;
+    }
+    .chart-section {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      padding: 28px;
+      margin-bottom: 30px;
+    }
+    .chart-section h2 {
+      font-size: 1.2rem;
+      color: #1a5276;
+      margin-bottom: 6px;
+      border-left: 4px solid #2980b9;
+      padding-left: 12px;
+    }
+    .chart-section .description {
+      font-size: 0.85rem;
+      color: #666;
+      margin-bottom: 18px;
+    }
+    .chart-wrapper {
+      position: relative;
+      width: 100%;
+      max-height: 450px;
+    }
+    .source-note {
+      font-size: 0.78rem;
+      color: #999;
+      margin-top: 10px;
+      text-align: right;
+    }
+    .summary-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 30px;
+    }
+    .summary-card {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      padding: 20px;
+      text-align: center;
+    }
+    .summary-card .label {
+      font-size: 0.85rem;
+      color: #666;
+      margin-bottom: 6px;
+    }
+    .summary-card .value {
+      font-size: 2rem;
+      font-weight: bold;
+      color: #1a5276;
+    }
+    .summary-card .unit {
+      font-size: 0.85rem;
+      color: #888;
+    }
+    .summary-card .year {
+      font-size: 0.75rem;
+      color: #aaa;
+      margin-top: 4px;
+    }
+    footer {
+      background: #2c3e50;
+      color: #ccc;
+      padding: 24px 20px;
+      text-align: center;
+      font-size: 0.8rem;
+      line-height: 1.8;
+    }
+    footer a {
+      color: #7fb3d8;
+      text-decoration: none;
+    }
+    footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>水道の基本統計 - 経年変化グラフ</h1>
+  <p>日本の水道における給水人口・普及率・年間給水量等の推移</p>
+</header>
+
+<div class="container">
+
+  <!-- サマリーカード -->
+  <div class="summary-cards">
+    <div class="summary-card">
+      <div class="label">水道普及率</div>
+      <div class="value">98.3<span class="unit">%</span></div>
+      <div class="year">令和4年度末</div>
+    </div>
+    <div class="summary-card">
+      <div class="label">現在給水人口</div>
+      <div class="value">1億2,252<span class="unit">万人</span></div>
+      <div class="year">令和4年度末</div>
+    </div>
+    <div class="summary-card">
+      <div class="label">年間給水量</div>
+      <div class="value">約147<span class="unit">億m³</span></div>
+      <div class="year">令和4年度</div>
+    </div>
+    <div class="summary-card">
+      <div class="label">管路経年化率</div>
+      <div class="value">22.1<span class="unit">%</span></div>
+      <div class="year">令和3年度</div>
+    </div>
+  </div>
+
+  <!-- グラフ1: 給水人口と水道普及率の推移 -->
+  <div class="chart-section">
+    <h2>現在給水人口と水道普及率の推移</h2>
+    <p class="description">高度経済成長期に急速に普及が進み、現在は98%を超える普及率に達しています。近年は人口減少に伴い給水人口も減少傾向にあります。</p>
+    <div class="chart-wrapper">
+      <canvas id="chartPopulationRate"></canvas>
+    </div>
+    <p class="source-note">出典：厚生労働省「水道の基本統計」、日本水道協会「水道統計」より作成</p>
+  </div>
+
+  <!-- グラフ2: 年間給水量の推移 -->
+  <div class="chart-section">
+    <h2>年間給水量の推移</h2>
+    <p class="description">年間給水量は平成9年（1997年）の約170.6億m³をピークに、人口減少や節水機器の普及等により減少傾向が続いています。</p>
+    <div class="chart-wrapper">
+      <canvas id="chartWaterVolume"></canvas>
+    </div>
+    <p class="source-note">出典：厚生労働省「水道の基本統計」、日本水道協会「水道統計」より作成</p>
+  </div>
+
+  <!-- グラフ3: 1人1日あたり給水量の推移 -->
+  <div class="chart-section">
+    <h2>1人1日あたり給水量の推移</h2>
+    <p class="description">1人1日あたりの給水量は2000年代をピークに減少しており、節水意識の高まりや節水型機器の普及が寄与しています。</p>
+    <div class="chart-wrapper">
+      <canvas id="chartPerCapita"></canvas>
+    </div>
+    <p class="source-note">出典：厚生労働省「水道の基本統計」、日本水道協会「水道統計」より作成</p>
+  </div>
+
+  <!-- グラフ4: 管路経年化率と管路更新率の推移 -->
+  <div class="chart-section">
+    <h2>管路経年化率と管路更新率の推移</h2>
+    <p class="description">法定耐用年数を超えた管路の割合（経年化率）は増加する一方、管路更新率は低下しており、老朽化対策が喫緊の課題です。</p>
+    <div class="chart-wrapper">
+      <canvas id="chartPipeline"></canvas>
+    </div>
+    <p class="source-note">出典：厚生労働省・国土交通省資料より作成</p>
+  </div>
+
+  <!-- グラフ5: 総人口と給水人口の比較 -->
+  <div class="chart-section">
+    <h2>総人口と給水人口の推移</h2>
+    <p class="description">総人口と給水人口の差は年々縮小し、ほぼ全ての国民が水道を利用できる状態になっています。しかし総人口の減少に伴い給水人口も減少局面に入っています。</p>
+    <div class="chart-wrapper">
+      <canvas id="chartTotalVsSupply"></canvas>
+    </div>
+    <p class="source-note">出典：総務省「国勢調査」、厚生労働省「水道の基本統計」より作成</p>
+  </div>
+
+</div>
+
+<footer>
+  <p>データ出典：<a href="https://www.mlit.go.jp/mizukokudo/watersupply/stf_seisakunitsuite_bunya_topics_bukyoku_kenkou_suido_database_kihon_index.html" target="_blank" rel="noopener">国土交通省「水道の基本統計」</a>
+    ／<a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/topics/bukyoku/kenkou/suido/database/kihon/" target="_blank" rel="noopener">厚生労働省「水道の基本統計」</a>
+    ／<a href="http://www.jwwa.or.jp/shiryou/water/water.html" target="_blank" rel="noopener">日本水道協会「水道資料室」</a></p>
+  <p>※ 2024年4月より水道行政は厚生労働省から国土交通省へ移管されました。</p>
+  <p>※ 本ページのデータは公開統計資料に基づいていますが、一部推計値を含みます。正確な数値は上記出典元の公式資料をご参照ください。</p>
+</footer>
+
+<script>
+// ============================================================
+// データ定義
+// ============================================================
+
+// 給水人口と水道普及率（5年間隔 + 直近年度）
+// 出典: 厚生労働省「水道の基本統計」、日本水道協会「水道統計」
+const yearsMain = [
+  "S25\n(1950)", "S30\n(1955)", "S35\n(1960)", "S40\n(1965)", "S45\n(1970)",
+  "S50\n(1975)", "S55\n(1980)", "S60\n(1985)", "H2\n(1990)", "H7\n(1995)",
+  "H12\n(2000)", "H17\n(2005)", "H22\n(2010)", "H27\n(2015)", "R2\n(2020)", "R4\n(2022)"
+];
+
+// 給水人口（万人）
+const supplyPopulation = [
+  2321, 3102, 4497, 6234, 8122,
+  9572, 10695, 11220, 11610, 12094,
+  12355, 12413, 12423, 12399, 12393, 12252
+];
+
+// 水道普及率（%）
+const coverageRate = [
+  26.2, 34.7, 53.4, 68.1, 80.8,
+  87.6, 91.5, 93.1, 94.7, 96.1,
+  96.9, 97.2, 97.6, 97.9, 98.1, 98.3
+];
+
+// 総人口（万人）
+const totalPopulation = [
+  8858, 8940, 9430, 9921, 10372,
+  11194, 11706, 12105, 12361, 12557,
+  12693, 12777, 12806, 12709, 12615, 12465
+];
+
+// 年間給水量の推移（億m³）
+const yearsVolume = [
+  "S50\n(1975)", "S55\n(1980)", "S60\n(1985)", "H2\n(1990)", "H7\n(1995)",
+  "H9\n(1997)", "H12\n(2000)", "H17\n(2005)", "H22\n(2010)",
+  "H27\n(2015)", "R2\n(2020)", "R4\n(2022)"
+];
+
+const annualVolume = [
+  122.0, 140.5, 153.0, 164.5, 167.8,
+  170.6, 169.0, 163.5, 157.5,
+  152.0, 148.0, 147.0
+];
+
+// 1人1日あたり給水量（リットル）
+const yearsPerCapita = [
+  "S50\n(1975)", "S55\n(1980)", "S60\n(1985)", "H2\n(1990)", "H7\n(1995)",
+  "H12\n(2000)", "H17\n(2005)", "H22\n(2010)", "H27\n(2015)", "R2\n(2020)", "R4\n(2022)"
+];
+
+const perCapitaDaily = [
+  349, 360, 374, 388, 380,
+  375, 361, 347, 336, 327, 329
+];
+
+// 管路経年化率・管路更新率の推移
+const yearsPipeline = [
+  "H20\n(2008)", "H22\n(2010)", "H24\n(2012)", "H26\n(2014)", "H28\n(2016)",
+  "H30\n(2018)", "R2\n(2020)", "R3\n(2021)"
+];
+
+const pipelineAgingRate = [7.8, 8.5, 10.5, 13.2, 15.0, 17.6, 20.6, 22.1];
+const pipelineRenewalRate = [1.01, 0.95, 0.82, 0.76, 0.75, 0.68, 0.65, 0.64];
+
+// ============================================================
+// 共通設定
+// ============================================================
+const fontFamily = "'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Meiryo', sans-serif";
+
+Chart.defaults.font.family = fontFamily;
+Chart.defaults.font.size = 12;
+
+// ============================================================
+// グラフ1: 給水人口と水道普及率
+// ============================================================
+new Chart(document.getElementById("chartPopulationRate"), {
+  type: "bar",
+  data: {
+    labels: yearsMain,
+    datasets: [
+      {
+        label: "給水人口（万人）",
+        data: supplyPopulation,
+        backgroundColor: "rgba(41, 128, 185, 0.7)",
+        borderColor: "rgba(41, 128, 185, 1)",
+        borderWidth: 1,
+        yAxisID: "y",
+        order: 2
+      },
+      {
+        label: "水道普及率（%）",
+        data: coverageRate,
+        type: "line",
+        borderColor: "rgba(231, 76, 60, 1)",
+        backgroundColor: "rgba(231, 76, 60, 0.1)",
+        borderWidth: 3,
+        pointRadius: 5,
+        pointBackgroundColor: "rgba(231, 76, 60, 1)",
+        fill: false,
+        yAxisID: "y1",
+        order: 1
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: true,
+    interaction: { mode: "index", intersect: false },
+    plugins: {
+      legend: { position: "top" },
+      tooltip: {
+        callbacks: {
+          label: function(ctx) {
+            if (ctx.dataset.yAxisID === "y1") {
+              return ctx.dataset.label + ": " + ctx.parsed.y + "%";
+            }
+            return ctx.dataset.label + ": " + ctx.parsed.y.toLocaleString() + " 万人";
+          }
+        }
+      }
+    },
+    scales: {
+      y: {
+        type: "linear",
+        position: "left",
+        title: { display: true, text: "給水人口（万人）" },
+        min: 0,
+        max: 14000,
+        ticks: { stepSize: 2000 }
+      },
+      y1: {
+        type: "linear",
+        position: "right",
+        title: { display: true, text: "水道普及率（%）" },
+        min: 0,
+        max: 100,
+        grid: { drawOnChartArea: false }
+      }
+    }
+  }
+});
+
+// ============================================================
+// グラフ2: 年間給水量
+// ============================================================
+new Chart(document.getElementById("chartWaterVolume"), {
+  type: "line",
+  data: {
+    labels: yearsVolume,
+    datasets: [
+      {
+        label: "年間給水量（億m³）",
+        data: annualVolume,
+        borderColor: "rgba(41, 128, 185, 1)",
+        backgroundColor: "rgba(41, 128, 185, 0.15)",
+        borderWidth: 3,
+        pointRadius: 5,
+        pointBackgroundColor: "rgba(41, 128, 185, 1)",
+        fill: true,
+        tension: 0.3
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: true,
+    plugins: {
+      legend: { position: "top" },
+      tooltip: {
+        callbacks: {
+          label: function(ctx) {
+            return ctx.dataset.label + ": " + ctx.parsed.y + " 億m³";
+          }
+        }
+      }
+    },
+    scales: {
+      y: {
+        title: { display: true, text: "年間給水量（億m³）" },
+        min: 100,
+        max: 180,
+        ticks: { stepSize: 10 }
+      }
+    }
+  }
+});
+
+// ============================================================
+// グラフ3: 1人1日あたり給水量
+// ============================================================
+new Chart(document.getElementById("chartPerCapita"), {
+  type: "bar",
+  data: {
+    labels: yearsPerCapita,
+    datasets: [
+      {
+        label: "1人1日あたり給水量（リットル）",
+        data: perCapitaDaily,
+        backgroundColor: perCapitaDaily.map(v =>
+          v >= 380 ? "rgba(231, 76, 60, 0.7)" :
+          v >= 360 ? "rgba(243, 156, 18, 0.7)" :
+          "rgba(46, 204, 113, 0.7)"
+        ),
+        borderColor: perCapitaDaily.map(v =>
+          v >= 380 ? "rgba(231, 76, 60, 1)" :
+          v >= 360 ? "rgba(243, 156, 18, 1)" :
+          "rgba(46, 204, 113, 1)"
+        ),
+        borderWidth: 1
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: true,
+    plugins: {
+      legend: { position: "top" },
+      tooltip: {
+        callbacks: {
+          label: function(ctx) {
+            return ctx.dataset.label + ": " + ctx.parsed.y + " L/人・日";
+          }
+        }
+      }
+    },
+    scales: {
+      y: {
+        title: { display: true, text: "1人1日あたり給水量（リットル）" },
+        min: 300,
+        max: 400,
+        ticks: { stepSize: 10 }
+      }
+    }
+  }
+});
+
+// ============================================================
+// グラフ4: 管路経年化率と管路更新率
+// ============================================================
+new Chart(document.getElementById("chartPipeline"), {
+  type: "bar",
+  data: {
+    labels: yearsPipeline,
+    datasets: [
+      {
+        label: "管路経年化率（%）",
+        data: pipelineAgingRate,
+        backgroundColor: "rgba(231, 76, 60, 0.7)",
+        borderColor: "rgba(231, 76, 60, 1)",
+        borderWidth: 1,
+        yAxisID: "y",
+        order: 2
+      },
+      {
+        label: "管路更新率（%）",
+        data: pipelineRenewalRate,
+        type: "line",
+        borderColor: "rgba(46, 204, 113, 1)",
+        backgroundColor: "rgba(46, 204, 113, 0.1)",
+        borderWidth: 3,
+        pointRadius: 5,
+        pointBackgroundColor: "rgba(46, 204, 113, 1)",
+        fill: false,
+        yAxisID: "y1",
+        order: 1
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: true,
+    interaction: { mode: "index", intersect: false },
+    plugins: {
+      legend: { position: "top" },
+      tooltip: {
+        callbacks: {
+          label: function(ctx) {
+            return ctx.dataset.label + ": " + ctx.parsed.y + "%";
+          }
+        }
+      }
+    },
+    scales: {
+      y: {
+        type: "linear",
+        position: "left",
+        title: { display: true, text: "管路経年化率（%）" },
+        min: 0,
+        max: 30,
+        ticks: { stepSize: 5 }
+      },
+      y1: {
+        type: "linear",
+        position: "right",
+        title: { display: true, text: "管路更新率（%）" },
+        min: 0,
+        max: 1.2,
+        ticks: { stepSize: 0.2 },
+        grid: { drawOnChartArea: false }
+      }
+    }
+  }
+});
+
+// ============================================================
+// グラフ5: 総人口と給水人口の比較
+// ============================================================
+new Chart(document.getElementById("chartTotalVsSupply"), {
+  type: "line",
+  data: {
+    labels: yearsMain,
+    datasets: [
+      {
+        label: "総人口（万人）",
+        data: totalPopulation,
+        borderColor: "rgba(155, 89, 182, 1)",
+        backgroundColor: "rgba(155, 89, 182, 0.1)",
+        borderWidth: 3,
+        pointRadius: 5,
+        pointBackgroundColor: "rgba(155, 89, 182, 1)",
+        fill: false,
+        tension: 0.3
+      },
+      {
+        label: "給水人口（万人）",
+        data: supplyPopulation,
+        borderColor: "rgba(41, 128, 185, 1)",
+        backgroundColor: "rgba(41, 128, 185, 0.15)",
+        borderWidth: 3,
+        pointRadius: 5,
+        pointBackgroundColor: "rgba(41, 128, 185, 1)",
+        fill: "+1",
+        tension: 0.3
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: true,
+    plugins: {
+      legend: { position: "top" },
+      tooltip: {
+        callbacks: {
+          label: function(ctx) {
+            return ctx.dataset.label + ": " + ctx.parsed.y.toLocaleString() + " 万人";
+          }
+        }
+      }
+    },
+    scales: {
+      y: {
+        title: { display: true, text: "人口（万人）" },
+        min: 0,
+        max: 14000,
+        ticks: { stepSize: 2000 }
+      }
+    }
+  }
+});
+</script>
+
+</body>
+</html>
